@@ -20,7 +20,9 @@ public extension FormatRule {
             if keyword.string == "func" {
                 guard let declaration = formatter.parseFunctionDeclaration(keywordIndex: keywordIndex),
                       let genericParameterRange = declaration.genericParameterRange,
-                      let whereClauseRange = declaration.whereClauseRange
+                      let whereClauseRange = declaration.whereClauseRange,
+                      // Preserve comments on the generic constraints
+                      !formatter.tokens[whereClauseRange].contains(where: \.isComment)
                 else { return }
 
                 formatter.simplifyGenericConstraints(
@@ -47,7 +49,9 @@ public extension FormatRule {
             // Find the where clause
             guard let whereIndex = formatter.index(of: .keyword("where"), after: genericEndIndex),
                   let openBraceIndex = formatter.index(of: .startOfScope("{"), after: genericEndIndex),
-                  whereIndex < openBraceIndex
+                  whereIndex < openBraceIndex,
+                  // Preserve comments on the generic constraints
+                  !formatter.tokens[whereIndex ..< openBraceIndex].contains(where: \.isComment)
             else { return }
 
             formatter.simplifyGenericConstraints(

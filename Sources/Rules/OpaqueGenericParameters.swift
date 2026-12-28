@@ -28,7 +28,10 @@ public extension FormatRule {
                 // Validate that this is a generic method using angle bracket syntax,
                 // and find the indices for all of the key tokens
                 let declaration = formatter.parseFunctionDeclaration(keywordIndex: keywordIndex),
-                let genericParameterRange = declaration.genericParameterRange
+                let genericParameterRange = declaration.genericParameterRange,
+                // Preserve comments on the generic parameters and constraints
+                !formatter.tokens[genericParameterRange].contains(where: \.isComment),
+                declaration.whereClauseRange.map({ formatter.tokens[$0].contains(where: \.isComment) }) != true
             else { return }
 
             let argumentsRange = declaration.argumentsRange

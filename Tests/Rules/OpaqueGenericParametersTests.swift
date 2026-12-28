@@ -904,4 +904,25 @@ final class OpaqueGenericParametersTests: XCTestCase {
         let options = FormatOptions(swiftVersion: "6.0")
         testFormatting(for: input, rule: .opaqueGenericParameters, options: options)
     }
+
+    func testPreservesCommentsOnGenericParametersAndConstraints() {
+        let input = """
+        func foo<
+            T: Fooable, // The foo
+            U: Barable // The bar
+        >(_ foo: T, bar: U) {
+            print(foo, bar)
+        }
+
+        func baaz<T, U>(_ foo: T, bar: U)
+            where T: Fooable,
+            // The bar
+            U.Bar: Barable
+        {
+            print(foo, bar)
+        }
+        """
+        let options = FormatOptions(swiftVersion: "5.7")
+        testFormatting(for: input, rule: .opaqueGenericParameters, options: options)
+    }
 }
